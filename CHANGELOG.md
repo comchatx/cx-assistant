@@ -1,5 +1,6 @@
 # Changelog
 
+- 0.1.12: the package ships 3 Try it templates, `price-call`, `conversion-ideas`, `weekly-work`, each in English with its Chinese in `comchatx.prompts`.
 - 0.1.11: the skill `comchatx-plugins` says that for a plugin on the Plugins page cx names it and says what it adds, and the seller installs it there; cx does not run `pi install` for it. `pi install -l` is for a package not on the Plugins page.
 - 0.1.10: the tile's mark on the Plugins page is the signed drawing.
 - 0.1.9: the card's name is the one signed on 2026-11-17: "cx Core" on the English page (`comchatx.name`) and 「cx 基础功能」 on the Chinese page (`comchatx.nameZh`).

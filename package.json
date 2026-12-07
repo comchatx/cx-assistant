@@ -1,6 +1,6 @@
 {
   "name": "@comchatx/cx-assistant",
-  "version": "0.1.11",
+  "version": "0.1.12",
   "description": "Does the work with your plugins, giving reasons and sources.",
   "license": "MIT",
   "author": "ComChatX",
@@ -19,11 +19,15 @@
     ],
     "skills": [
       "./skills"
+    ],
+    "prompts": [
+      "./prompts"
     ]
   },
   "files": [
     "dist",
     "skills",
+    "prompts",
     "README.zh-CN.md"
   ],
   "scripts": {
@@ -44,6 +48,17 @@
     "skills": {
       "comchatx-plugins": {
         "zh": "告诉 cx 有哪些插件、各做什么、怎么安装。"
+      }
+    },
+    "prompts": {
+      "price-call": {
+        "zh": "【ASIN】要不要调价？给出你的建议，附上理由和出处"
+      },
+      "conversion-ideas": {
+        "zh": "找出提高【ASIN】转化率最省钱的三个办法，每个附上理由和出处"
+      },
+      "weekly-work": {
+        "zh": "看看我装了哪些插件，建议你每周能替我接手哪些事"
       }
     }
   },
