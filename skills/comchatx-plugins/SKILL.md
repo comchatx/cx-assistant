@@ -14,7 +14,7 @@ curl -s https://registry.npmjs.org/-/org/comchatx/package
 - A plugin whose record carries `comchatx.source` is a data source, switched on by its kind. Amazon's are switched on by the seller's own Amazon authorisation in its Settings on the Plugins page. One that bills the balance is switched on by the Plugins page's install or its switch, with nothing to connect in Settings; the seller's own key there is optional. Nothing in this shell connects or switches one.
 - Plugins of other authors are on the Plugins page, found by npm's `pi-package` keyword, and not on this list.
 
-When a plugin on the Plugins page serves the ask, name it and say what it adds; the seller installs it there, bringing its needs and turning a billed source on. Never `pi install` it.
+When a plugin on the Plugins page serves the ask, name it and say what it adds; the seller installs it by their own press, on the Plugins page or on an install card where a tool here draws one, bringing its needs and turning a billed source on. Never `pi install` it.
 
 Any other package: `pi install -l npm:<name>` from `/tenant`; without `-l` it goes at restart.
 
