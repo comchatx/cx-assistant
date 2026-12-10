@@ -34,3 +34,9 @@ it("the skill's body is at most 371 words and copies no plugin's name", () => {
 it("names a plugin to the seller by the field the card prints, comchatx.name", () => {
   expect(body()).toContain("The seller knows it by `comchatx.name`.");
 });
+
+it("says the seller installs a Plugins-page plugin without saying where, naming no tool", () => {
+  expect(body()).toContain("When a plugin on the Plugins page serves the ask, name it and say what it adds; the seller installs it, bringing its needs and turning a billed source on. Never `pi install` it.");
+  expect(body()).not.toContain("installs it there");
+  expect(body()).not.toMatch(/suggest_plugins|ask_user_question/);
+});
