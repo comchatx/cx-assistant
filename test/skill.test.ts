@@ -23,9 +23,9 @@ it("the pinned pi lists the one skill, comchatx-plugins, with its description an
   expect(skills[0]!.description).toContain("no tool or skill here does");
 });
 
-it("the skill's body is at most 389 words and copies no plugin's name", () => {
+it("the skill's body is at most 371 words and copies no plugin's name", () => {
   const text = body();
-  expect(text.split(/\s+/).filter(Boolean).length).toBeLessThanOrEqual(389);
+  expect(text.split(/\s+/).filter(Boolean).length).toBeLessThanOrEqual(371);
   // A plugin is named by the list at the time it is read, never here: `cx-` alone, as the prefix, is the only spelling allowed.
   expect(text.match(/cx-[a-z0-9]/g) ?? []).toEqual([]);
   expect(text).toContain("https://registry.npmjs.org/-/org/comchatx/package");
@@ -35,8 +35,8 @@ it("names a plugin to the seller by the field the card prints, comchatx.name", (
   expect(body()).toContain("The seller knows it by `comchatx.name`.");
 });
 
-it("says the seller installs a Plugins-page plugin by their own press, on the page or on an install card a tool here draws, naming no tool", () => {
-  expect(body()).toContain("the seller installs it by their own press, on the Plugins page or on an install card where a tool here draws one, bringing its needs and turning a billed source on. Never `pi install` it.");
+it("says the seller installs a Plugins-page plugin without saying where, naming no tool", () => {
+  expect(body()).toContain("When a plugin on the Plugins page serves the ask, name it and say what it adds; the seller installs it, bringing its needs and turning a billed source on. Never `pi install` it.");
   expect(body()).not.toContain("installs it there");
   expect(body()).not.toMatch(/suggest_plugins|ask_user_question/);
 });

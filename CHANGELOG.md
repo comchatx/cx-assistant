@@ -1,6 +1,6 @@
 # Changelog
 
-- 0.1.13: the skill `comchatx-plugins` says the seller installs a plugin on the Plugins page by their own press, on that page or on an install card where a tool here draws one; it said the seller installs it there. Nothing else in the skill changes.
+- 0.1.13: the skill `comchatx-plugins` says the seller installs a Plugins-page plugin, and no longer that they install it there. Nothing else in the skill changes.
 - 0.1.12: the package ships 3 Try it templates, `price-call`, `conversion-ideas`, `weekly-work`, each in English with its Chinese in `comchatx.prompts`.
 - 0.1.11: the skill `comchatx-plugins` says that for a plugin on the Plugins page cx names it and says what it adds, and the seller installs it there; cx does not run `pi install` for it. `pi install -l` is for a package not on the Plugins page.
 - 0.1.10: the tile's mark on the Plugins page is the signed drawing.
