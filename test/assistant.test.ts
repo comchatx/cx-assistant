@@ -1,5 +1,5 @@
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
-import { expect, it } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 import assistant, { ASSISTANT as SHIPPED, SECTION as SHIPPED_SECTION } from "../src/extensions/assistant.js";
 
 // The ruled words, written here and not read from the extension: a change to either is a change to this file.
@@ -11,6 +11,7 @@ const SENTENCES = [
   "What you can offer a seller is what those tools and skills let you do.",
 ];
 const ASSISTANT = SENTENCES.join(" ");
+afterEach(() => { vi.unstubAllEnvs(); });
 
 it("the extension registers one handler, which sets the section on pi's options and returns nothing, so pi keeps its transcript delta", () => {
   const handlers: [string, (event: { systemPromptOptions: { sections: Record<string, string> } }) => unknown][] = [];
@@ -28,4 +29,11 @@ it("the section is the four sentences of who cx is, naming no tool, source, comm
   // pi's own tools, the data sources ComChatX offers and their suppliers, and the marketplace.
   for (const named of ["read", "bash", "edit", "write", "cx-keepa", "keepa", "cx-amazon-sp-api", "amazon"]) expect(words, `the section names ${named}`).not.toContain(named);
   for (const named of ["cx get", "cx estimate", "cx raw", "pi install", "/tenant", "`"]) expect(ASSISTANT, `the section names ${named}`).not.toContain(named);
+});
+
+it("says nothing in a helper's pi, which is not cx", () => {
+  vi.stubEnv("PI_SUBAGENT_CHILD", "1");
+  const on = vi.fn();
+  assistant({ on } as unknown as ExtensionAPI);
+  expect(on).not.toHaveBeenCalled();
 });

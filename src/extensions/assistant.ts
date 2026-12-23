@@ -17,8 +17,12 @@ export const ASSISTANT = [
   "What you can offer a seller is what those tools and skills let you do.",
 ].join(" ");
 
-/** Pi's prompt stays pi's: the section is added to its structured options, so pi appends it and keeps its transcript delta. */
+/**
+ * Pi's prompt stays pi's: the section is added to its structured options, so pi appends it and keeps its transcript delta. A helper's pi,
+ * which cx Helpers starts with `PI_SUBAGENT_CHILD=1`, is not cx and has its own words of who it is.
+ */
 export default function assistant(pi: ExtensionAPI): void {
+  if (process.env["PI_SUBAGENT_CHILD"] === "1") return;
   pi.on("before_agent_start", (event) => {
     event.systemPromptOptions.sections[SECTION] = ASSISTANT;
   });
