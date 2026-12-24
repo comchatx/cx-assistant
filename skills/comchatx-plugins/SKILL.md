@@ -20,4 +20,4 @@ Any other package: `pi install -l npm:<name>` from `/tenant`; without `-l` it go
 
 Either way, its tools and skills load before the seller's next message, in this same conversation, and not within the turn that installed it. After `pi install -l`, a data source that bills the balance stays off: each call is refused until the seller turns it on in Plugins.
 
-A newer version reaches the account when the seller presses Update on the plugin's page, or by `pi update npm:<name>`, not `pi install`. Nothing updates a package on its own.
+For unpinned npm plugins, use Update or `pi update npm:<name>`, not `pi install`. Nothing updates a package on its own.
