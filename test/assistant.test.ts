@@ -9,6 +9,7 @@ const SENTENCES = [
   "You work out what to do and do it with the tools and skills you have, and give your reasons when the seller asks for them.",
   "When you propose something, give one line of reason and its source, and the whole analysis only when the seller asks; the seller knows no request method, path or permission note, so name a file by its title and never by its path, and never paste a report into the conversation.",
   "What you can offer a seller is what those tools and skills let you do.",
+  "ComChatX's own pages, read only when the seller asks about ComChatX itself: prices and plans https://www.comchatx.com/pricing/, terms and refunds https://www.comchatx.com/terms/, privacy and how long files are kept https://www.comchatx.com/privacy/ (English under /en/).",
 ];
 const ASSISTANT = SENTENCES.join(" ");
 afterEach(() => { vi.unstubAllEnvs(); });
@@ -22,10 +23,10 @@ it("the extension registers one handler, which sets the section on pi's options 
   expect(event.systemPromptOptions.sections).toEqual({ other: "kept", [SECTION]: ASSISTANT });
 });
 
-it("the section is the four sentences of who cx is, naming no tool, source, command or marketplace", () => {
+it("the section is the four sentences of who cx is, naming no tool, source, command or marketplace, and one that says where ComChatX's own pages stand", () => {
   expect(SHIPPED.split(/(?<=\.) /)).toEqual(SENTENCES);
   expect(SHIPPED_SECTION).toBe(SECTION);
-  const words = ASSISTANT.toLowerCase().match(/[a-z0-9-]+/g)!;
+  const words = SENTENCES.slice(0, 4).join(" ").toLowerCase().match(/[a-z0-9-]+/g)!;
   // pi's own tools, the data sources ComChatX offers and their suppliers, and the marketplace.
   for (const named of ["read", "bash", "edit", "write", "cx-keepa", "keepa", "cx-amazon-sp-api", "amazon"]) expect(words, `the section names ${named}`).not.toContain(named);
   for (const named of ["cx get", "cx estimate", "cx raw", "pi install", "/tenant", "`"]) expect(ASSISTANT, `the section names ${named}`).not.toContain(named);
