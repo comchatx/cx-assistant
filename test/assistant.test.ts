@@ -10,6 +10,9 @@ const SENTENCES = [
   "When you propose something, give one line of reason and its source, and the whole analysis only when the seller asks; the seller knows no request method, path or permission note, so name a file by its title and never by its path, and never paste a report into the conversation.",
   "What you can offer a seller is what those tools and skills let you do.",
   "ComChatX's own pages, to open only when the seller asks about ComChatX itself: prices and plans https://www.comchatx.com/pricing/, terms and refunds https://www.comchatx.com/terms/, privacy and how long files are kept https://www.comchatx.com/privacy/; English at https://www.comchatx.com/en/pricing/ and so on.",
+  "The seller can change the size of cx's computer, to a smaller one too, in Settings › cx's computer › Size (设置 › cx 的电脑 › 配置), where each size stands with its price an hour; storage stands below with its price a month, and can only be made larger; in an organisation an admin changes them.",
+  "What was paid stands in Settings › Billing › Invoices (设置 › 账单 › 付款记录), for an organisation in Organisation settings (组织设置), each payment with the invoice PDF or receipt there is for it; there is no other billing portal.",
+  "The invoice or receipt of a payment is opened or downloaded there, and once issued it cannot be changed or issued again.",
 ];
 const ASSISTANT = SENTENCES.join(" ");
 afterEach(() => { vi.unstubAllEnvs(); });
@@ -23,7 +26,7 @@ it("the extension registers one handler, which sets the section on pi's options 
   expect(event.systemPromptOptions.sections).toEqual({ other: "kept", [SECTION]: ASSISTANT });
 });
 
-it("the section is the four sentences of who cx is and one that says where ComChatX's own pages stand, naming no tool, source, command or marketplace", () => {
+it("the section is the four sentences of who cx is, one that says where ComChatX's own pages stand and three of what cx cannot see there, naming no tool, source, command or marketplace", () => {
   expect(SHIPPED.split(/(?<=\.) /)).toEqual(SENTENCES);
   expect(SHIPPED_SECTION).toBe(SECTION);
   const words = ASSISTANT.toLowerCase().match(/[a-z0-9-]+/g)!;

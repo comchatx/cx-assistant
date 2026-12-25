@@ -1,5 +1,6 @@
 # Changelog
 
+- 0.1.16: cx is told three things it cannot see from its computer: where the computer's size is changed, to a smaller one too, with the prices beside it, and that storage can only be made larger; where payments stand with their papers, and that there is no other billing portal; and that an invoice or receipt, once issued, is not changed or issued again. The five sentences before them are unchanged.
 - 0.1.15: cx is told where ComChatX's own pages on prices, terms and privacy stand, to open only when the seller asks about ComChatX itself. The four sentences of who cx is are unchanged.
 - 0.1.14: a helper is no longer told that it is cx. What cx itself is told does not change.
 - 0.1.13: the skill `comchatx-plugins` says the seller installs a Plugins-page plugin, and no longer that they install it there. Nothing else in the skill changes.
