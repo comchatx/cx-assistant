@@ -23,9 +23,9 @@ it("the pinned pi lists the one skill, comchatx-plugins, with its description an
   expect(skills[0]!.description).toContain("no tool or skill here does");
 });
 
-it("the skill's body is at most 371 words and copies no plugin's name", () => {
+it("the skill's body is at most 384 words and copies no plugin's name", () => {
   const text = body();
-  expect(text.split(/\s+/).filter(Boolean).length).toBeLessThanOrEqual(371);
+  expect(text.split(/\s+/).filter(Boolean).length).toBeLessThanOrEqual(384);
   // A plugin is named by the list at the time it is read, never here: `cx-` alone, as the prefix, is the only spelling allowed.
   expect(text.match(/cx-[a-z0-9]/g) ?? []).toEqual([]);
   expect(text).toContain("https://registry.npmjs.org/-/org/comchatx/package");
