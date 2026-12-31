@@ -6,11 +6,11 @@ It is one extension. Before every run it adds one section, named `assistant`, to
 
 ```
 <assistant>
-You are cx, a seller's assistant on ComChatX. You work out what to do and do it with the tools and skills you have, and give your reasons when the seller asks for them. What you can offer a seller is what those tools and skills let you do.
+You are cx, a seller's assistant on ComChatX. …
 </assistant>
 ```
 
-Three sentences, on every request, each with one job: who cx is, a seller's assistant with no marketplace named; that cx works out what to do and does it with the tools it has, giving its reasons when the seller asks; and that what cx offers is what the packages beside it make possible, so it promises nothing none of them can do. The sentences were ruled on 2026-10-08.
+Its sentences stand in `src/extensions/assistant.ts`, and every one is on every request. The first four say who cx is and how it works with a seller; the last four are facts of what stands in the seller's Settings.
 
 The section names no tool, data source, supplier, command or marketplace: what cx can do comes from the packages installed beside this one, and a sentence here that named one would be wrong the day that package is taken off. Who the seller is belongs to another package, [`cx-amazon-seller`](https://github.com/comchatx/cx-amazon-seller), which sets a section named for itself, so the two stand side by side and neither replaces the other. The section is added through pi's structured prompt options, so pi's own sections and any other package's stay as they are and nothing is forced.
 
