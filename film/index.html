@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>film</title>
+<style>
+/* The film "your own subscription or key": what stands in the window. The window, its bar, the unit and the clock are the platform's. Colours, faces and corners are the theme's, by their jobs; the rows, keys, field and switch are the
+   Plugins page's own (app.css .pl-way-*, .sign-in; forms.css .f-switch), in the film's unit. What moves is written by film.js. */
+.om { --gap: 3cqh; --row: calc(var(--film-u) * 1.6); --side: calc(var(--film-u) * 1.2); }
+@container film (max-width: 460px) { .om { --gap: 2.6cqh; } }
+@container film (max-width: 400px) { .om { --gap: 6px; --row: 5px; --side: 10px; } }
+.om svg { display: block; flex: none; }
+.om-scene { position: absolute; left: 4%; right: 4%; top: calc(var(--film-top) + var(--gap)); bottom: var(--gap); }
+/* A page longer than the window goes on under its foot and its bar, as a page does. Its letters are a tenth larger where the card is
+   wide enough. */
+.om-view { position: absolute; left: 0; right: 0; top: var(--film-top); bottom: 0; overflow: hidden; font-size: 1.1em; }
+@container film (max-width: 400px) { .om-view { font-size: inherit; } }
+.om-view > .om-scene { top: var(--gap); bottom: auto; transform: translateY(calc(-1 * var(--scroll, 0px))); }
+
+/* The maker's card: its mark and name, then the ways it can be paid. --on is 1 on the row that pays. */
+.om-head { display: flex; align-items: center; gap: 0.6em; margin-bottom: calc(var(--gap) * 0.9); font-weight: var(--weight-strong); font-size: 1.25em; line-height: 1.2; }
+.om-tile { display: grid; place-items: center; width: 1.75em; height: 1.75em; box-sizing: border-box; border: 1px solid var(--line); border-radius: calc(var(--film-u) * 0.6); background: var(--hover); }
+.om-tile svg { width: 62%; height: 62%; }
+.om-list { border: 1px solid var(--line); border-radius: calc(var(--film-u) * 0.8); background: var(--hover); }
+.om-way + .om-way { border-top: 1px solid var(--line); }
+.om-row { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.7em; padding: var(--row) var(--side); }
+.om-mark { color: color-mix(in srgb, var(--ink) calc(var(--on, 0) * 100%), var(--quiet)); }
+.om-mark svg, .om-paid svg { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.om-text { flex: 1 1 8em; min-width: 0; }
+.om-text > b { display: block; font-weight: var(--weight-strong); }
+.om-text > span { display: block; color: var(--quiet); text-wrap: pretty; }
+.om-end { display: flex; align-items: center; gap: 0.5em; margin-left: auto; }
+/* The press and the switch that takes its place share one place, so the line beside them never breaks anew. */
+.om-stack { display: grid; justify-items: end; }
+.om-stack > * { grid-area: 1 / 1; }
+.om-switch { position: relative; display: block; flex: none; width: 2.15em; height: 1.24em; box-sizing: border-box; border: 1px solid color-mix(in srgb, var(--act) calc(var(--on, 0) * 100%), var(--edge)); border-radius: var(--radius-round); background: color-mix(in srgb, var(--act) calc(var(--on, 0) * 100%), var(--wash)); }
+.om-switch::after { content: ""; position: absolute; top: 50%; left: calc(0.14em + var(--on, 0) * 0.9em); width: 0.86em; height: 0.86em; translate: 0 -50%; border-radius: var(--radius-round); background: color-mix(in srgb, var(--act-ink) calc(var(--on, 0) * 100%), var(--quiet)); }
+.om-key { display: grid; place-items: center; flex: none; box-sizing: border-box; height: 1.95em; padding: 0 0.75em; border-radius: calc(var(--film-u) / 2); background: color-mix(in srgb, var(--line) calc(var(--press, 0) * 100%), var(--wash)); white-space: nowrap; }
+.om-key.is-do { background: color-mix(in srgb, var(--act-hover) calc(var(--press, 0) * 100%), var(--act)); color: var(--act-ink); }
+.om-key.is-off { color: var(--quiet); }
+.om-field { flex: 1 1 4em; min-width: 0; box-sizing: border-box; height: 1.95em; padding: 0 0.6em; border: 1px solid var(--edge); border-radius: calc(var(--film-u) / 2); background: var(--raised); line-height: calc(1.95em - 2px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.om-field.is-empty { color: var(--quiet); }
+.om-field.is-here { border-color: var(--act); box-shadow: inset 0 0 0 1px var(--act); }
+.om-tail { font-family: var(--font-mono); font-size: max(12px, 0.94em); color: var(--quiet); white-space: nowrap; }
+/* The key's field on a line of its own, which closes once the key is saved (--saved). */
+.om-under { flex: 1 0 100%; height: calc((1 - var(--saved, 0)) * 2.3em); overflow: hidden; }
+.om-line { display: flex; gap: 0.5em; margin-top: 0.35em; }
+/* On a phone's card the key held has no room beside its name: it takes the field's own line. */
+@container film (max-width: 400px) {
+  .om-under { height: 2.3em; }
+  .om-held { position: absolute; right: var(--side); bottom: var(--row); height: 1.95em; }
+}
+
+/* The sign-in's own card, folded under its row. */
+.om-fold { overflow: hidden; }
+.om-pad { padding: 0 var(--side) var(--side); }
+.om-sign { display: flex; flex-direction: column; align-items: flex-start; gap: calc(var(--row) * 0.95); padding: calc(var(--side) * 0.85); border: 1px solid var(--edge); border-radius: calc(var(--film-u) * 0.6); background: var(--raised); }
+.om-sign > .om-field { flex: none; width: 100%; }
+.om-sign > div { display: flex; gap: 0.5em; }
+
+/* The browser the sign-in goes out to: its bar with an address, and nothing under it. */
+.om-browser { left: 9%; right: 9%; top: calc(var(--film-top) + 12cqh); height: 34cqh; overflow: hidden; font-size: 1.1em; }
+.om-bar { display: flex; align-items: center; gap: calc(var(--film-u) / 2); padding: 0.45em 0.7em; border-bottom: 1px solid var(--frame-line); background: var(--frame); }
+.om-bar > i { flex: none; width: calc(var(--film-u) * 0.667); height: calc(var(--film-u) * 0.667); border-radius: 50%; background: var(--line); }
+.om-where { flex: 1; min-width: 0; margin-left: 0.4em; padding: 0.25em 0.7em; border-radius: var(--radius-round); background: var(--raised); box-shadow: inset 0 0 0 1px var(--line); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.om-where.is-copied { background: var(--act-wash); }
+@container film (max-width: 400px) { .om-browser { font-size: inherit; } }
+
+/* The chat: what was asked, what cx answers; at its foot cx's own card with the model in use, and the message box. */
+.om-chat { display: flex; flex-direction: column; gap: calc(var(--gap) * 0.9); }
+.om-talk { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: calc(var(--gap) * 0.9); }
+.om-said { align-self: flex-end; max-width: 78%; box-sizing: border-box; margin: 0; padding: 0.4em 0.75em; border-radius: var(--film-corner); background: var(--wash); line-height: 1.4; text-wrap: pretty; }
+.om-said p, .om-answer p { margin: 0; }
+.om-answer { display: flex; flex-direction: column; gap: 0.35em; line-height: 1.4; }
+.om-table { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; }
+.om-table > * { padding: 0.24em 0; border-bottom: 1px solid var(--line); }
+.om-table > .is-last { border-bottom: 0; }
+.om-table > .is-head { color: var(--quiet); }
+.om-table > .is-num { padding-left: 1.6em; text-align: right; }
+.om-foot { position: relative; display: flex; flex-direction: column; gap: 6px; }
+.om-cx { display: flex; align-items: center; gap: 0.6em; align-self: flex-start; padding: 0.4em 0.75em; border-radius: var(--film-corner); background: var(--raised); box-shadow: 0 0 0 1px var(--float-edge); white-space: nowrap; }
+.om-cx.is-open { background: var(--wash); }
+.om-cx img { display: block; width: 1.9em; aspect-ratio: 1; }
+.om-paid { display: inline-flex; align-items: center; gap: 0.35em; color: var(--quiet); white-space: nowrap; }
+.om-swap { display: grid; justify-items: start; margin-left: 0.5em; overflow: hidden; }
+.om-swap > * { grid-area: 1 / 1; width: max-content; }
+.om-box { display: flex; align-items: center; gap: 0.5em; box-sizing: border-box; height: 2.5em; padding: 0 0.4em 0 0.75em; border: 1px solid var(--edge); border-radius: var(--film-corner); background: var(--raised); }
+/* What is typed begins at the left and, longer than the box, keeps its end in sight. */
+.om-write { flex: 1 1 0; min-width: 0; display: flex; justify-content: flex-end; overflow: hidden; }
+.om-typed { flex: 1 0 auto; white-space: pre; }
+.om-typed.is-typing::after { content: ""; display: inline-block; width: 1px; height: 1.15em; margin-left: 1px; vertical-align: -0.2em; background: var(--ink); }
+.om-send { display: grid; place-items: center; flex: none; width: 1.7em; height: 1.7em; border-radius: calc(var(--film-u) / 2); background: color-mix(in srgb, var(--act-hover) calc(var(--press, 0) * 100%), var(--act)); color: var(--act-ink); }
+.om-send svg { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.om-menus { position: absolute; left: 0; bottom: 100%; display: flex; align-items: flex-end; gap: 4px; max-width: 100%; margin-bottom: 6px; }
+.om-menu { position: static; width: max-content; min-width: 16em; box-sizing: border-box; padding: 0.35em; }
+.om-sub { min-width: 9em; }
+.om-pick { display: flex; align-items: center; gap: 0.55em; padding: 0.42em 0.55em; border-radius: calc(var(--film-u) / 2); white-space: nowrap; }
+.om-pick.is-under { background: var(--wash); }
+.om-pick > svg:first-child { width: 1.35em; height: 1.35em; }
+.om-pick > .om-far { margin-left: auto; color: var(--quiet); }
+.om-pick .om-go { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.om-rule { height: 1px; margin: 0.3em 0.55em; background: var(--line); }
+.om-tag { padding: 0 0.4em; border-radius: calc(var(--film-u) / 2); background: var(--wash); color: var(--quiet); }
+.om-back { display: none; }
+
+.om-pointer { position: absolute; left: 0; top: 0; width: calc(var(--film-u) * 1.25); height: calc(var(--film-u) * 1.9); }
+.om-pointer svg { width: 100%; height: 100%; overflow: visible; }
+.om-pointer path { fill: var(--ink); stroke: var(--ground); stroke-width: 1.3; stroke-linejoin: round; }
+.is-still .om-pointer { display: none; }
+
+/* On a phone's card GPT's models open in the menu's own place, with the way back at their head. */
+@container film (max-width: 400px) {
+  .om-sub { position: absolute; left: 0; bottom: 0; width: 100%; min-width: 0; }
+  .om-back { display: flex; color: var(--quiet); }
+  .om-table > * { padding-block: 0.1em; }
+}
+/* On the narrowest, once the question is sent, the message box goes down out of the window: the answer needs its room. */
+@container film (max-width: 320px) { .om-box { margin-bottom: calc(var(--sent, 0) * -1 * (2.5em + 6px)); opacity: calc(1 - var(--sent, 0)); } }
+</style>
+</head>
+<body>
+<script>
+window.MARKS = {"logos":{"openai":{"viewBox":"0 0 24 24","body":"<path d=\"M9.205 8.658v-2.26c0-.19.072-.333.238-.428l4.543-2.616c.619-.357 1.356-.523 2.117-.523 2.854 0 4.662 2.212 4.662 4.566 0 .167 0 .357-.024.547l-4.71-2.759a.797.797 0 00-.856 0l-5.97 3.473zm10.609 8.8V12.06c0-.333-.143-.57-.429-.737l-5.97-3.473 1.95-1.118a.433.433 0 01.476 0l4.543 2.617c1.309.76 2.189 2.378 2.189 3.948 0 1.808-1.07 3.473-2.76 4.163zM7.802 12.703l-1.95-1.142c-.167-.095-.239-.238-.239-.428V5.899c0-2.545 1.95-4.472 4.591-4.472 1 0 1.927.333 2.712.928L8.23 5.067c-.285.166-.428.404-.428.737v6.898zM12 15.128l-2.795-1.57v-3.33L12 8.658l2.795 1.57v3.33L12 15.128zm1.796 7.23c-1 0-1.927-.332-2.712-.927l4.686-2.712c.285-.166.428-.404.428-.737v-6.898l1.974 1.142c.167.095.238.238.238.428v5.233c0 2.545-1.974 4.472-4.614 4.472zm-5.637-5.303l-4.544-2.617c-1.308-.761-2.188-2.378-2.188-3.948A4.482 4.482 0 014.21 6.327v5.423c0 .333.143.571.428.738l5.947 3.449-1.95 1.118a.432.432 0 01-.476 0zm-.262 3.9c-2.688 0-4.662-2.021-4.662-4.519 0-.19.024-.38.047-.57l4.686 2.71c.286.167.571.167.856 0l5.97-3.448v2.26c0 .19-.07.333-.237.428l-4.543 2.616c-.619.357-1.356.523-2.117.523zm5.899 2.83a5.947 5.947 0 005.827-4.756C22.287 18.339 24 15.84 24 13.296c0-1.665-.713-3.282-1.998-4.448.119-.5.19-.999.19-1.498 0-3.401-2.759-5.947-5.946-5.947-.642 0-1.26.095-1.88.31A5.962 5.962 0 0010.205 0a5.947 5.947 0 00-5.827 4.757C1.713 5.447 0 7.945 0 10.49c0 1.666.713 3.283 1.998 4.448-.119.5-.19 1-.19 1.499 0 3.401 2.759 5.946 5.946 5.946.642 0 1.26-.095 1.88-.309a5.96 5.96 0 004.162 1.713z\"></path>"},"google":{"viewBox":"0 0 24 24","body":"<path d=\"M20.616 10.835a14.147 14.147 0 01-4.45-3.001 14.111 14.111 0 01-3.678-6.452.503.503 0 00-.975 0 14.134 14.134 0 01-3.679 6.452 14.155 14.155 0 01-4.45 3.001c-.65.28-1.318.505-2.002.678a.502.502 0 000 .975c.684.172 1.35.397 2.002.677a14.147 14.147 0 014.45 3.001 14.112 14.112 0 013.679 6.453.502.502 0 00.975 0c.172-.685.397-1.351.677-2.003a14.145 14.145 0 013.001-4.45 14.113 14.113 0 016.453-3.678.503.503 0 000-.975 13.245 13.245 0 01-2.003-.678z\"></path>"},"deepseek":{"viewBox":"0 0 24 24","body":"<path d=\"M23.748 4.482c-.254-.124-.364.113-.512.234-.051.039-.094.09-.137.136-.372.397-.806.657-1.373.626-.829-.046-1.537.214-2.163.848-.133-.782-.575-1.248-1.247-1.548-.352-.156-.708-.311-.955-.65-.172-.241-.219-.51-.305-.774-.055-.16-.11-.323-.293-.35-.2-.031-.278.136-.356.276-.313.572-.434 1.202-.422 1.84.027 1.436.633 2.58 1.838 3.393.137.093.172.187.129.323-.082.28-.18.552-.266.833-.055.179-.137.217-.329.14a5.526 5.526 0 01-1.736-1.18c-.857-.828-1.631-1.742-2.597-2.458a11.365 11.365 0 00-.689-.471c-.985-.957.13-1.743.388-1.836.27-.098.093-.432-.779-.428-.872.004-1.67.295-2.687.684a3.055 3.055 0 01-.465.137 9.597 9.597 0 00-2.883-.102c-1.885.21-3.39 1.102-4.497 2.623C.082 8.606-.231 10.684.152 12.85c.403 2.284 1.569 4.175 3.36 5.653 1.858 1.533 3.997 2.284 6.438 2.14 1.482-.085 3.133-.284 4.994-1.86.47.234.962.327 1.78.397.63.059 1.236-.03 1.705-.128.735-.156.684-.837.419-.961-2.155-1.004-1.682-.595-2.113-.926 1.096-1.296 2.746-2.642 3.392-7.003.05-.347.007-.565 0-.845-.004-.17.035-.237.23-.256a4.173 4.173 0 001.545-.475c1.396-.763 1.96-2.015 2.093-3.517.02-.23-.004-.467-.247-.588zM11.581 18c-2.089-1.642-3.102-2.183-3.52-2.16-.392.024-.321.471-.235.763.09.288.207.486.371.739.114.167.192.416-.113.603-.673.416-1.842-.14-1.897-.167-1.361-.802-2.5-1.86-3.301-3.307-.774-1.393-1.224-2.887-1.298-4.482-.02-.386.093-.522.477-.592a4.696 4.696 0 011.529-.039c2.132.312 3.946 1.265 5.468 2.774.868.86 1.525 1.887 2.202 2.891.72 1.066 1.494 2.082 2.48 2.914.348.292.625.514.891.677-.802.09-2.14.11-3.054-.614zm1-6.44a.306.306 0 01.415-.287.302.302 0 01.2.288.306.306 0 01-.31.307.303.303 0 01-.304-.308zm3.11 1.596c-.2.081-.399.151-.59.16a1.245 1.245 0 01-.798-.254c-.274-.23-.47-.358-.552-.758a1.73 1.73 0 01.016-.588c.07-.327-.008-.537-.239-.727-.187-.156-.426-.199-.688-.199a.559.559 0 01-.254-.078c-.11-.054-.2-.19-.114-.358.028-.054.16-.186.192-.21.356-.202.767-.136 1.146.016.352.144.618.408 1.001.782.391.451.462.576.685.914.176.265.336.537.445.848.067.195-.019.354-.25.452z\"></path>"}},"ways":{"platform":["M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1","M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"],"key":["M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z","M16.5 7.5h.01"],"account":["M18 20a6 6 0 0 0-12 0","M12 14a4 4 0 1 0 0-8 4 4 0 0 0 0 8z","M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z"]}};
+</script>
+<script>
+window.CX_MARK = {"light":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii02MyAtNjMgMTI2IDEyNiI+CiAgPCEtLSBUaGUgcHJvZHVjdCdzIG1hcmssIHNyYy93ZWIvc2l0ZS9hc3NldHMvZmF2aWNvbi5zdmcgYXQgNzYzMDAyNzhhLCBpbiBpdHMgc2hhcGUgdW5jaGFuZ2VkIGFuZCBpbiB0aGUgbG9nbydzIGNvbG91cnMgZm9yIGEgbGlnaHQgZ3JvdW5kCiAgICAgICAodGhlIHRoZW1lJ3MgbG9nby1mb3Jlc3QgYW5kIGxvZ28tc2FuZCk7IGZpeGVkLCBhcyB0aGUgc2l0ZSdzIHBhZ2VzIGRvIG5vdCBmb2xsb3cgdGhlIHN5c3RlbSdzIGRhcmsgbW9kZS4gLS0+CiAgPGRlZnM+CiAgICA8bWFzayBpZD0ibXgiIG1hc2tVbml0cz0idXNlclNwYWNlT25Vc2UiIHg9Ii02MyIgeT0iLTQxIiB3aWR0aD0iMTI2IiBoZWlnaHQ9IjgyIj4KICAgICAgPHJlY3QgeD0iLTYzIiB5PSItNDEiIHdpZHRoPSIxMjYiIGhlaWdodD0iODIiIGZpbGw9IndoaXRlIi8+CiAgICAgIDxyZWN0IHg9Ii0yMy43NyIgeT0iLTYuMjUiIHdpZHRoPSI0Ny41NCIgaGVpZ2h0PSIxMi41IiBmaWxsPSJibGFjayIgdHJhbnNmb3JtPSJyb3RhdGUoNDUpIi8+CiAgICAgIDxyZWN0IHg9Ii0yMy43NyIgeT0iLTYuMjUiIHdpZHRoPSI0Ny41NCIgaGVpZ2h0PSIxMi41IiBmaWxsPSJibGFjayIgdHJhbnNmb3JtPSJyb3RhdGUoLTQ1KSIvPgogICAgPC9tYXNrPgogICAgPG1hc2sgaWQ9Im13IiBtYXNrVW5pdHM9InVzZXJTcGFjZU9uVXNlIiB4PSItNjMiIHk9Ii00MSIgd2lkdGg9IjEyNiIgaGVpZ2h0PSI4MiI+CiAgICAgIDxwb2x5Z29uIHBvaW50cz0iLTcwLC03MCA3MCw3MCAtNzAsNzAiIGZpbGw9IndoaXRlIi8+CiAgICA8L21hc2s+CiAgPC9kZWZzPgogIDxnIG1hc2s9InVybCgjbXgpIj4KICAgIDxjaXJjbGUgc3Ryb2tlPSIjMUU0QTM4IiBjeD0iLTE5IiBjeT0iMCIgcj0iMzAiIGZpbGw9Im5vbmUiIHN0cm9rZS13aWR0aD0iMTUiLz4KICAgIDxjaXJjbGUgc3Ryb2tlPSIjQkU5MjU3IiBjeD0iMTkiIGN5PSIwIiByPSIzMCIgZmlsbD0ibm9uZSIgc3Ryb2tlLXdpZHRoPSIxNSIvPgogICAgPHBhdGggZmlsbD0iI0JFOTI1NyIgZD0iTSAwIC0zMi4zMyBBIDM3LjUgMzcuNSAwIDAgMCAwIDMyLjMzIEEgMzcuNSAzNy41IDAgMCAwIDAgLTMyLjMzIFoiLz4KICAgIDxnIG1hc2s9InVybCgjbXcpIj4KICAgICAgPGNpcmNsZSBzdHJva2U9IiMxRTRBMzgiIGN4PSItMTkiIGN5PSIwIiByPSIzMCIgZmlsbD0ibm9uZSIgc3Ryb2tlLXdpZHRoPSIxNSIvPgogICAgICA8cGF0aCBmaWxsPSIjMUU0QTM4IiBkPSJNIDAgLTMyLjMzIEEgMzcuNSAzNy41IDAgMCAwIDAgMzIuMzMgQSAzNy41IDM3LjUgMCAwIDAgMCAtMzIuMzMgWiIvPgogICAgPC9nPgogIDwvZz4KPC9zdmc+Cg==","dark":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii02MyAtNjMgMTI2IDEyNiI+CiAgPCEtLSBUaGUgcHJvZHVjdCdzIG1hcmssIHNyYy93ZWIvc2l0ZS9hc3NldHMvZmF2aWNvbi5zdmcgYXQgNzYzMDAyNzhhLCBpbiBpdHMgc2hhcGUgdW5jaGFuZ2VkIGFuZCBpbiB0aGUgbG9nbydzIGNvbG91cnMgZm9yIGEgZGFyayBncm91bmQKICAgICAgICh0aGUgdGhlbWUncyBsb2dvLWZvcmVzdCBhbmQgbG9nby1zYW5kKTsgZml4ZWQsIGFzIHRoZSBzaXRlJ3MgcGFnZXMgZG8gbm90IGZvbGxvdyB0aGUgc3lzdGVtJ3MgZGFyayBtb2RlLiAtLT4KICA8ZGVmcz4KICAgIDxtYXNrIGlkPSJteCIgbWFza1VuaXRzPSJ1c2VyU3BhY2VPblVzZSIgeD0iLTYzIiB5PSItNDEiIHdpZHRoPSIxMjYiIGhlaWdodD0iODIiPgogICAgICA8cmVjdCB4PSItNjMiIHk9Ii00MSIgd2lkdGg9IjEyNiIgaGVpZ2h0PSI4MiIgZmlsbD0id2hpdGUiLz4KICAgICAgPHJlY3QgeD0iLTIzLjc3IiB5PSItNi4yNSIgd2lkdGg9IjQ3LjU0IiBoZWlnaHQ9IjEyLjUiIGZpbGw9ImJsYWNrIiB0cmFuc2Zvcm09InJvdGF0ZSg0NSkiLz4KICAgICAgPHJlY3QgeD0iLTIzLjc3IiB5PSItNi4yNSIgd2lkdGg9IjQ3LjU0IiBoZWlnaHQ9IjEyLjUiIGZpbGw9ImJsYWNrIiB0cmFuc2Zvcm09InJvdGF0ZSgtNDUpIi8+CiAgICA8L21hc2s+CiAgICA8bWFzayBpZD0ibXciIG1hc2tVbml0cz0idXNlclNwYWNlT25Vc2UiIHg9Ii02MyIgeT0iLTQxIiB3aWR0aD0iMTI2IiBoZWlnaHQ9IjgyIj4KICAgICAgPHBvbHlnb24gcG9pbnRzPSItNzAsLTcwIDcwLDcwIC03MCw3MCIgZmlsbD0id2hpdGUiLz4KICAgIDwvbWFzaz4KICA8L2RlZnM+CiAgPGcgbWFzaz0idXJsKCNteCkiPgogICAgPGNpcmNsZSBzdHJva2U9IiM0RThCNkYiIGN4PSItMTkiIGN5PSIwIiByPSIzMCIgZmlsbD0ibm9uZSIgc3Ryb2tlLXdpZHRoPSIxNSIvPgogICAgPGNpcmNsZSBzdHJva2U9IiNEOEIxODMiIGN4PSIxOSIgY3k9IjAiIHI9IjMwIiBmaWxsPSJub25lIiBzdHJva2Utd2lkdGg9IjE1Ii8+CiAgICA8cGF0aCBmaWxsPSIjRDhCMTgzIiBkPSJNIDAgLTMyLjMzIEEgMzcuNSAzNy41IDAgMCAwIDAgMzIuMzMgQSAzNy41IDM3LjUgMCAwIDAgMCAtMzIuMzMgWiIvPgogICAgPGcgbWFzaz0idXJsKCNtdykiPgogICAgICA8Y2lyY2xlIHN0cm9rZT0iIzRFOEI2RiIgY3g9Ii0xOSIgY3k9IjAiIHI9IjMwIiBmaWxsPSJub25lIiBzdHJva2Utd2lkdGg9IjE1Ii8+CiAgICAgIDxwYXRoIGZpbGw9IiM0RThCNkYiIGQ9Ik0gMCAtMzIuMzMgQSAzNy41IDM3LjUgMCAwIDAgMCAzMi4zMyBBIDM3LjUgMzcuNSAwIDAgMCAwIC0zMi4zMyBaIi8+CiAgICA8L2c+CiAgPC9nPgo8L3N2Zz4K"};
+</script>
+<script>
+window.LINES = {
+ "card.platform": {
+  "en": "Balance",
+  "zh": "余额"
+ },
+ "card.account": {
+  "en": "Subscription",
+  "zh": "订阅"
+ },
+ "card.key": {
+  "en": "API key",
+  "zh": "API Key"
+ },
+ "card.default": {
+  "en": "Default",
+  "zh": "默认"
+ },
+ "pl.bill.account": {
+  "en": "Counts against your {vendor} subscription.",
+  "zh": "计入你的 {vendor} 订阅用量。"
+ },
+ "pl.bill.key": {
+  "en": "{vendor} bills your account.",
+  "zh": "由 {vendor} 向你的账号收费。"
+ },
+ "signIn.submit": {
+  "en": "Sign in",
+  "zh": "登录"
+ },
+ "signIn.cancel": {
+  "en": "Cancel",
+  "zh": "取消"
+ },
+ "signIn.goSignIn": {
+  "en": "Sign in at {host}",
+  "zh": "前往 {host} 登录"
+ },
+ "signIn.pasteAddress": {
+  "en": "Paste the address",
+  "zh": "粘贴网址"
+ },
+ "pl.ms.save": {
+  "en": "Save",
+  "zh": "保存"
+ },
+ "model.title": {
+  "en": "Model",
+  "zh": "模型"
+ },
+ "dialog.skip": {
+  "en": "Skip",
+  "zh": "跳过"
+ },
+ "fd.details": {
+  "en": "Learn more",
+  "zh": "查看详情"
+ }
+};
+</script>
+<script>
+// The film's own words. Everything else it prints is the product's.
+window.WORDS = {
+  zh: { title: "用你的 ChatGPT 或 API Key", ask: "上周哪些搜索词只花钱不出单？", lead: "有 3 个，一共花了 $86.40：", heads: ["花费", "订单"], rows: [["kettle lid", "$38.20", "0"], ["tea infuser", "$27.50", "0"], ["stove top kettle", "$20.70", "0"]] },
+  en: { title: "Use your ChatGPT or API key", ask: "Which search terms wasted money last week?", lead: "Three of them, $86.40 in all:", heads: ["Spend", "Orders"], rows: [["kettle lid", "$38.20", "0"], ["tea infuser", "$27.50", "0"], ["stove top kettle", "$20.70", "0"]] },
+};
+// The line under Subscription on a maker's card.
+window.LINES["pl.bill.account"] = { en: "Billed through your {vendor} account.", zh: "用你的 {vendor} 账号付费。" };
+</script>
+<script>
+// The film "your own subscription or key". The platform's one clock (window.Film) drives it: render(u) puts everything where it stands at
+// second u. What it draws is the product's own: its marks, its lines, its rows and keys. The curves, the pointer and how things come are
+// Flex Board's film's. Nothing zooms.
+(() => {
+  "use strict";
+  const { lang, theme, run } = window.Film;
+  const W = window.WORDS[lang], MARKS = window.MARKS, NS = "http://www.w3.org/2000/svg";
+
+  // ---- Curves and comings, as in Flex Board's film ----
+  const clamp = (n) => Math.min(1, Math.max(0, n));
+  const bezier = (x1, y1, x2, y2) => {
+    const at = (a, b, t) => 3 * a * t * (1 - t) ** 2 + 3 * b * t * t * (1 - t) + t ** 3;
+    return (x) => {
+      if (x <= 0) return 0;
+      if (x >= 1) return 1;
+      let lo = 0, hi = 1;
+      for (let i = 0; i < 20; i++) { const mid = (lo + hi) / 2; if (at(x1, x2, mid) < x) lo = mid; else hi = mid; }
+      return at(y1, y2, (lo + hi) / 2);
+    };
+  };
+  const FIELD = bezier(0.4, 0, 0.2, 1);
+  const quart = (n) => 1 - (1 - clamp(n)) ** 4;
+  const mix = (a, b, p) => a + (b - a) * p;
+  const along = (u, [from, to], curve) => curve(clamp((u - from) / (to - from)));
+  const since = (u, at, seconds, curve = FIELD) => curve(clamp((u - at) / seconds));
+  const press = (u, at) => (u < at ? clamp(1 + (u - at) / 0.06) : clamp(1 - (u - at) / 0.3));
+  const rise = (u, at) => { const p = clamp((u - at) * 2.5); return { o: p, y: (1 - p) ** 2 * 0.5 }; };
+  const comes = (u, at) => { const c = clamp((u - at) / 0.8); return { o: Math.min(1, c * 4), x: (1 - quart(c)) * 16 }; };
+
+  // ---- The seconds ----
+  // The paste can be cut out alone: with PASTE false the press on Sign in is the whole sign-in, its card is not drawn, and all after it,
+  // which is counted from its end, comes 3.5 s sooner.
+  let PASTE = true;
+  const SIGN = !PASTE ? { open: 1.25, shut: 1.25 } : {
+    open: 1.25, toLink: [1.6, 2], link: 2.1,
+    trip: 2.25, toBar: [2.75, 3.1], stopped: 3.05, copy: 3.2, back: 3.5,                // the browser: OpenAI's address, then the one it stops at, copied
+    toPaste: [3.5, 3.85], here: 3.95, paste: 4.1, toSend: [4.2, 4.5], send: 4.6, shut: 4.75,
+  };
+  const z = (n) => SIGN.shut + n, zz = (from, to) => [z(from), z(to)];
+  const T = {
+    ptrIn: [0.3, 1], press: 1.1,
+    ptrOut: zz(0, 0.7), turn: z(0.3), still: z(1.7),                                   // the subscription pays, and that stands 2 s
+    leave: z(2.45), gemini: z(2.78),
+    ptrIn2: zz(3.05, 3.75), here2: z(3.85), key: z(4.1), toSave: zz(4.25, 4.55), save: z(4.65), saved: z(4.8), ptrOut2: zz(4.85, 5.55), turn2: z(5),
+    leave2: z(6.45), chat: z(6.75),
+    ptrIn3: zz(7.05, 7.75), model: z(7.85), menu: z(7.95), toMaker: zz(8.2, 8.55), maker: z(8.65), sub: z(8.75), toPick: zz(8.95, 9.3), pick: z(9.4), picked: z(9.55),
+    toBox: zz(9.7, 10.1), focus: z(10.2), type: zz(10.4, 11.7), toArrow: zz(11.75, 12.1), ask: z(12.2), ptrOut3: zz(12.4, 13.1),
+    said: z(12.35), lead: z(13.05), rows: z(13.55), step: 0.3,                          // the answer is whole at z(14.85)
+    length: z(17.85),
+  };
+
+  // ---- Drawing ----
+  const say = (key, values = {}) => Object.entries(values).reduce((text, [name, value]) => text.replace(`{${name}}`, value), window.LINES[key][lang]);
+  const h = (tag, cls, ...kids) => { const el = document.createElement(tag); if (cls) el.className = cls; el.append(...kids.filter((kid) => kid !== undefined && kid !== false)); return el; };
+  const svg = (viewBox, body, cls) => { const el = document.createElementNS(NS, "svg"); el.setAttribute("viewBox", viewBox); el.setAttribute("aria-hidden", "true"); if (cls) el.setAttribute("class", cls); el.innerHTML = body; return el; };
+  const logo = (name) => { const el = svg(MARKS.logos[name].viewBox, MARKS.logos[name].body); el.setAttribute("fill", "currentColor"); el.setAttribute("fill-rule", "evenodd"); return el; };
+  const way = (name) => svg("0 0 24 24", MARKS.ways[name].map((d) => `<path d="${d}"/>`).join(""));
+  const sign = (d, cls = "om-go") => svg("0 0 24 24", `<path d="${d}"/>`, cls);
+  const set = (el, name, value) => el.style.setProperty(name, typeof value === "number" ? value.toFixed(3) : value);
+  const put = (el, { o = 1, x = 0, y = 0 }) => {
+    el.style.opacity = o.toFixed(3);
+    el.style.translate = `calc(${x.toFixed(3)} * var(--film-u)) calc(${y.toFixed(3)} * var(--film-u))`;
+    el.style.visibility = o > 0 ? "" : "hidden";
+  };
+
+  // A maker's card: its ways, each row's switch and mark by --on. A row may carry a line under it (the key's field) and a fold.
+  const wayRow = (name, bill, end, under, fold) => h("div", "om-way",
+    h("div", "om-row", h("span", "om-mark", way(name)), h("span", "om-text", h("b", "", say(`card.${name}`)), bill && h("span", "", bill)), end, under && h("div", "om-under", h("div", "om-line", ...under))), fold);
+  const turn = () => h("i", "om-switch");
+  const view = (mark, name, ...rows) => { const scene = h("section", "om-scene", h("header", "om-head", h("span", "om-tile", logo(mark)), name), h("div", "om-list", ...rows)); return { el: h("div", "om-view", scene), scene }; };
+  const keyLine = () => ({ field: h("span", "om-field"), save: h("span", "om-key is-off", say("pl.ms.save")) });
+
+  // GPT's card.
+  const signKey = h("span", "om-key is-do", say("signIn.submit")), accountSwitch = turn();
+  const link = h("span", "om-key", say("signIn.goSignIn", { host: "auth.openai.com" })), address = h("span", "om-field"), send = h("span", "om-key is-do", say("signIn.submit"));
+  const signCard = h("div", "om-sign", link, address, h("div", "", send, h("span", "om-key", say("signIn.cancel"))));
+  const signPad = h("div", "om-pad", signCard), fold = h("div", "om-fold", signPad);
+  // The trip to OpenAI and back: a browser's window with its address and nothing in it, for OpenAI's page is not drawn.
+  const where = h("span", "om-where"), browser = h("div", "film-card om-browser", h("div", "om-bar", h("i", ""), h("i", ""), h("i", ""), where));
+  const balance = wayRow("platform", undefined, h("span", "om-end", turn()));
+  const account = wayRow("account", say("pl.bill.account", { vendor: "ChatGPT" }), h("span", "om-end om-stack", signKey, accountSwitch), undefined, PASTE && fold);
+  const idle = keyLine(); // who bills a key is read once, on Gemini's card
+  const gpt = view("openai", "GPT", balance, account, wayRow("key", undefined, undefined, [idle.field, idle.save]));
+
+  // Gemini's card.
+  const own = keyLine(), tail = h("span", "om-end om-held", h("span", "om-tail", "AIz...0000"), turn());
+  const balance2 = wayRow("platform", undefined, h("span", "om-end", turn()));
+  const keyRow = wayRow("key", say("pl.bill.key", { vendor: "Google" }), tail, [own.field, own.save]);
+  const gemini = view("google", "Gemini", balance2, keyRow);
+
+  // The chat: cx's card with the model in use, its menu, the message box, and the answer.
+  const paid = (name, words) => h("span", "om-paid", way(name), words);
+  const go = () => h("span", "om-far", sign("M9 6l6 6-6 6"));
+  const maker = h("div", "om-pick", logo("openai"), "GPT", paid("account"), go()), chosen = h("div", "om-pick", "GPT-6 Sol");
+  const first = h("div", "film-card om-menu", h("div", "om-pick", logo("google"), "Gemini", paid("key"), go()), maker, h("div", "om-rule"),
+    h("div", "om-pick", "DeepSeek V4.1 Flash", h("span", "om-tag", say("card.default")), h("span", "om-far", sign("M5 12.5l4.5 4.5L19 7.5"))));
+  // GPT's models open beside the list, and in its place where a phone's card has no room beside it, with the way back at its head, as the menu does.
+  const sub = h("div", "film-card om-menu om-sub", h("div", "om-pick om-back", sign("M15 6l-6 6 6 6"), "GPT"), h("div", "om-pick", "GPT-6 Astra"), h("div", "om-pick", "GPT-6 Luna"), chosen);
+  const menus = h("div", "om-menus", first, sub);
+  const cx = h("img", ""); cx.src = window.CX_MARK[theme]; cx.alt = "";
+  const was = paid("platform", "DeepSeek V4.1 Flash"), now = paid("account", "GPT-6 Sol"), inUse = h("span", "om-swap", was, now);
+  const model = h("div", "om-cx", cx, say("model.title"), inUse);
+  const typed = h("span", "om-typed"), arrow = h("span", "om-send", sign("M19 6v6a3 3 0 0 1-3 3H5M9 11l-4 4 4 4", ""));
+  const box = h("div", "om-box", h("span", "om-write", typed), arrow);
+  const said = h("div", "om-said", h("p", "", W.ask)), lead = h("p", "", W.lead);
+  const lines = [["", ...W.heads], ...W.rows].map((cells, n, all) => cells.map((cell, at) => h("span", [n === 0 && "is-head", at > 0 && "is-num", n === all.length - 1 && "is-last"].filter(Boolean).join(" "), cell)));
+  const chat = h("section", "om-scene om-chat", h("div", "om-talk", said, h("div", "om-answer", lead, h("div", "om-table", ...lines.flat()))), h("div", "om-foot", menus, model, box));
+
+  const pointer = h("div", "om-pointer", svg("0 0 16 24", '<path d="M0 0v19.5l4.6-4.4 3.1 7 3.3-1.4-3-6.9h6.5z"/>'));
+  const stage = h("main", "film-stage om", gpt.el, PASTE ? browser : "", gemini.el, chat, pointer);
+  stage.setAttribute("aria-label", W.title);
+  document.body.append(stage);
+  document.title = W.title;
+
+  // ---- The pointer's way: where it goes and when; no place named is out of the window ----
+  const MOVES = [
+    [T.ptrIn, signKey, 0.6, 0.6], ...(PASTE ? [[SIGN.toLink, link, 0.72, 0.6], [SIGN.toBar, where, 0.8, 0.6], [SIGN.toPaste, address, 0.36, 0.6], [SIGN.toSend, send, 0.6, 0.6]] : []), [T.ptrOut],
+    [T.ptrIn2, own.field, 0.5, 0.6], [T.toSave, own.save, 0.6, 0.6], [T.ptrOut2],
+    [T.ptrIn3, model, 0.6, 0.6], [T.toMaker, maker, 0.62, 0.6], [T.toPick, chosen, 0.62, 0.6], [T.toBox, box, 0.3, 0.84], [T.toArrow, arrow, 0.55, 0.6], [T.ptrOut3],
+  ];
+  const TRIPS = [[T.ptrIn[0], T.ptrOut[1]], [T.ptrIn2[0], T.ptrOut2[1]], [T.ptrIn3[0], T.ptrOut3[1]]];
+  const seen = (u) => Math.max(...TRIPS.map(([from, to]) => Math.min(clamp((u - from) / 0.2), clamp((to - u) / 0.25))));
+
+  // ---- What stands at second u, all but the pointer ----
+  const size = { at: "", scroll: 0, was: 0, now: 0, turns: false };
+  let away = [0, 0], spots = [];
+  const ADDRESS = "http://127.0.0.1:1455/auth/callback?code=…", DOTS = "•".repeat(22), LETTERS = [...W.ask];
+  const write = (el, text) => { if (el.textContent !== text) el.textContent = text; };
+  // The sign-in, and nothing else: its card opens under its row; the browser opens, stops at an address, which is copied; that is pasted
+  // and sent, and the card closes.
+  function signing(u) {
+    const open = since(u, SIGN.open, 0.4) * (1 - since(u, SIGN.shut, 0.35));
+    fold.style.height = `calc(${open.toFixed(3)} * var(--sign-h, 0px))`;
+    set(gpt.scene, "--scroll", `${(size.scroll * open).toFixed(1)}px`);
+    set(link, "--press", press(u, SIGN.link));
+    const there = since(u, SIGN.trip, 0.3), left = since(u, SIGN.back, 0.2);
+    put(browser, { o: Math.min(1, clamp((u - SIGN.trip) / 0.1)) * (1 - clamp((u - SIGN.back - 0.06) / 0.1)), y: (1 - there) * 2 + left * 2 });
+    write(where, u < SIGN.stopped ? "auth.openai.com" : ADDRESS);
+    where.classList.toggle("is-copied", u >= SIGN.copy);
+    const pasted = u >= SIGN.paste;
+    write(address, pasted ? ADDRESS : say("signIn.pasteAddress"));
+    address.classList.toggle("is-empty", !pasted);
+    address.classList.toggle("is-here", u >= SIGN.here);
+    set(send, "--press", press(u, SIGN.send));
+  }
+  function paint(u) {
+    // GPT's card: the sign-in, and the switch goes from the balance to the subscription.
+    const gone = since(u, T.leave, 0.35);
+    put(gpt.scene, { o: 1 - gone, x: -gone * 6 });
+    set(signKey, "--press", press(u, T.press));
+    if (PASTE) signing(u);
+    const on = since(u, T.turn, 0.3);
+    set(balance, "--on", 1 - on);
+    set(account, "--on", on);
+    put(signKey, { o: 1 - clamp((u - SIGN.open) * 6) });
+    put(accountSwitch, { o: clamp((u - T.turn + 0.1) * 8) });
+
+    // Gemini's card: a key pasted and saved, and the same switch.
+    const gone2 = since(u, T.leave2, 0.35);
+    const came = comes(u, T.gemini);
+    put(gemini.scene, { o: came.o * (1 - gone2), x: came.x, y: -gone2 * 2.5 });
+    const keyed = u >= T.key;
+    write(own.field, keyed ? DOTS : "");
+    own.field.classList.toggle("is-here", u >= T.here2);
+    own.save.classList.toggle("is-do", keyed);
+    own.save.classList.toggle("is-off", !keyed);
+    set(own.save, "--press", press(u, T.save));
+    const saved = since(u, T.saved, 0.35);
+    set(keyRow, "--saved", saved);
+    put(own.field.parentElement, { o: 1 - clamp(saved * 2) });
+    const on2 = since(u, T.turn2, 0.3);
+    set(balance2, "--on", 1 - on2);
+    set(keyRow, "--on", on2);
+    put(tail, { o: clamp((u - T.turn2 + 0.05) * 6) });
+
+    // The chat: the model chosen, the question, the answer.
+    put(chat, rise(u, T.chat));
+    const shown = (at) => { const p = clamp((u - at) / 0.15) * (1 - clamp((u - T.pick - 0.1) / 0.15)); return { o: p, y: (1 - p) * 0.4 }; };
+    // Beside the menu GPT's list comes as the menu did; in its place (a phone's card) the page is turned at once, as the product turns it.
+    const turned = size.turns && u >= T.sub, list = shown(T.sub);
+    put(first, turned ? { o: 0 } : shown(T.menu));
+    put(sub, turned && u < T.pick ? { o: 1 } : size.turns && !turned ? { o: 0 } : list);
+    model.classList.toggle("is-open", u >= T.model && u < T.pick + 0.1);
+    maker.classList.toggle("is-under", u >= T.toMaker[1] - 0.1);
+    chosen.classList.toggle("is-under", u >= T.toPick[1] - 0.1);
+    put(was, { o: 1 - clamp((u - T.picked) * 8) });
+    put(now, { o: clamp((u - T.picked - 0.14) * 6) });
+    if (size.was > 0) inUse.style.width = `${mix(size.was, size.now, since(u, T.picked, 0.3)).toFixed(1)}px`;
+    const writing = u >= T.focus && u < T.ask;
+    write(typed, writing ? LETTERS.slice(0, Math.round(along(u, T.type, clamp) * LETTERS.length)).join("") : "");
+    typed.classList.toggle("is-typing", writing);
+    set(arrow, "--press", press(u, T.ask));
+    set(chat, "--sent", since(u, T.ask + 0.05, 0.45));
+    put(said, rise(u, T.said));
+    put(lead, rise(u, T.lead));
+    lines.forEach((cells, n) => { for (const cell of cells) put(cell, rise(u, T.rows + n * T.step)); });
+  }
+
+  // Measured once for a size: how tall the sign-in is, how far the page goes up for it, how wide each model's name is, and where the
+  // pointer meets each thing, each at the second it gets there.
+  function fit() {
+    const place = (el, fx, fy) => { const r = el.getBoundingClientRect(), o = stage.getBoundingClientRect(); return [r.left - o.left + r.width * fx, r.top - o.top + r.height * fy]; };
+    inUse.style.width = "";
+    size.was = was.offsetWidth;
+    size.now = now.offsetWidth;
+    size.turns = getComputedStyle(sub).position === "absolute";
+    size.scroll = 0;
+    if (PASTE) {
+      set(stage, "--sign-h", `${signPad.offsetHeight}px`);
+      paint(SIGN.link);
+      size.scroll = Math.max(0, signCard.getBoundingClientRect().bottom + 6 - gpt.el.getBoundingClientRect().bottom);
+    }
+    const k = parseFloat(getComputedStyle(stage).getPropertyValue("--film-u"));
+    away = [stage.clientWidth + 2 * k, stage.clientHeight - 6 * k];
+    spots = MOVES.map(([seconds, el, fx, fy]) => { if (el === undefined) return away; paint(seconds[1]); return place(el, fx, fy); });
+  }
+
+  function render(u, again) {
+    const now = `${stage.clientWidth}x${stage.clientHeight}`;
+    if (again || now !== size.at) { fit(); size.at = now; }
+    paint(u);
+    let spot = away;
+    MOVES.forEach(([seconds], n) => {
+      if (u < seconds[0]) return;
+      const from = n === 0 ? away : spots[n - 1], p = along(u, seconds, FIELD);
+      spot = [mix(from[0], spots[n][0], p), mix(from[1], spots[n][1], p)];
+    });
+    pointer.style.transform = `translate(${spot[0].toFixed(1)}px, ${spot[1].toFixed(1)}px)`;
+    const shown = seen(u);
+    pointer.style.opacity = shown.toFixed(3);
+    pointer.style.visibility = shown > 0 ? "" : "hidden";
+  }
+
+  document.fonts?.ready.then(() => { size.at = ""; });
+  const film = { length: T.length, still: T.still, render };
+  run(stage, film);
+})();
+</script>
+</body>
+</html>
